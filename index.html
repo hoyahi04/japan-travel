@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>간사이·기노사키 여행 동선 · 2026.12.21–23</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   :root { --bg:#fafaf7; --ink:#222; --muted:#6b6b6b; --line:#e4e2dc; }
   * { box-sizing: border-box; }
@@ -68,12 +69,26 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script>
 const map = L.map('map', { zoomControl: true });
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+// 배경 지도: OpenFreeMap 벡터 타일, 지명을 한국어(name:ko) 우선으로 표시
+const KO = ['coalesce', ['get', 'name:ko'], ['get', 'name_ko'], ['get', 'name']];
+const gl = L.maplibreGL({
+  style: 'https://tiles.openfreemap.org/styles/liberty',
+  attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenStreetMap contributors'
 }).addTo(map);
+const mlMap = gl.getMaplibreMap();
+mlMap.on('styledata', () => {
+  for (const layer of mlMap.getStyle().layers) {
+    if (layer.type !== 'symbol' || !layer.layout || !layer.layout['text-field']) continue;
+    if (layer.id.includes('shield') || layer.id.includes('housenumber')) continue;
+    if (JSON.stringify(mlMap.getLayoutProperty(layer.id, 'text-field')) === JSON.stringify(KO)) continue;
+    mlMap.setLayoutProperty(layer.id, 'text-field', KO);
+  }
+});
 
 const icon = (emoji, color='#333') => L.divIcon({
   className: '', html: `<div class="pin" style="border-color:${color}">${emoji}</div>`,
