@@ -30,6 +30,15 @@
   .ok { background:#e5f5ea; color:#1d7a3e; } .no { background:#fde8e6; color:#b42318; }
   .legend { font-size:12px; color:var(--muted); line-height:1.8; }
   .legend i { display:inline-block; width:22px; height:0; border-top:3px solid #555; vertical-align:middle; margin-right:6px; }
+  .vpick-title { font-size:12px; color:var(--muted); margin:2px 0 6px; }
+  .vpick { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:8px; }
+  .vpick button { border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:6px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font-family:inherit; }
+  .vpick button b { font-size:13px; color:var(--vc); }
+  .vpick button span { font-size:10px; color:var(--muted); line-height:1.2; text-align:center; }
+  .vpick button em { font-style:normal; font-size:12px; font-weight:700; color:#333; }
+  .vpick button.on { border-color:var(--vc); background:var(--vc); }
+  .vpick button.on b, .vpick button.on span, .vpick button.on em { color:#fff; }
+  .vsum { font-size:13px; font-weight:600; margin-bottom:8px; }
   a { color:#2e6fb7; }
   .links a { display:block; font-size:13px; margin:3px 0; }
   .pin { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; background:#fff; border:2px solid #333; box-shadow:0 1px 4px rgba(0,0,0,.3); }
@@ -128,14 +137,31 @@ const styleFor = (mode, color, optional) => {
   if (mode === 'bus' || mode === 'walk') Object.assign(s, { dashArray: '2 7', weight: 4 });
   return s;
 };
+// 첫날처럼 경우의 수(variants)가 있는 날은 선택한 안으로 경로·일정을 구성
+const variantSel = {};
+DAYS.forEach(d => { if (d.variants) variantSel[d.id] = d.defaultVariant; });
+function resolveDay(d) {
+  if (!d.variants) return { segments: d.segments, timeline: d.timeline, notes: d.notes, color: d.color };
+  const v = d.variants[variantSel[d.id]];
+  return {
+    segments: [...d.head, ...v.rail.map(path => ({ path, mode: 'rail' })), ...d.tail],
+    timeline: [...d.before, ...v.steps, ...d.after],
+    notes: [...v.notes, ...d.notes],
+    color: v.color, variant: v,
+  };
+}
 const dayLayers = {};
-for (const d of DAYS) {
+function buildDayLayer(d) {
+  if (dayLayers[d.id]) map.removeLayer(dayLayers[d.id]);
+  const r = resolveDay(d);
   const g = L.layerGroup();
-  d.segments.forEach(seg => L.polyline(seg.path, styleFor(seg.mode, d.color, seg.optional))
-    .bindTooltip(`${d.label} · ${seg.optional ? '선택 동선' : {flight:'항공',rail:'JR',bus:'셔틀버스',walk:'도보'}[seg.mode]}`, { sticky: true })
+  const tag = r.variant ? ` ${r.variant.name}` : '';
+  r.segments.forEach(seg => L.polyline(seg.path, styleFor(seg.mode, r.color, seg.optional))
+    .bindTooltip(`${d.label}${tag} · ${seg.optional ? '선택 동선' : {flight:'항공',rail:'JR',bus:'셔틀버스',walk:'도보'}[seg.mode]}`, { sticky: true })
     .addTo(g));
   dayLayers[d.id] = g;
 }
+DAYS.forEach(buildDayLayer);
 
 // 사이드바
 const tabs = document.getElementById('tabs');
@@ -147,16 +173,37 @@ views.forEach(v => {
   b.onclick = () => show(v.id);
   tabs.appendChild(b);
 });
-DAYS.forEach(d => {
-  const el = document.createElement('div');
-  el.className = 'day'; el.style.borderLeftColor = d.color; el.id = 'day-' + d.id;
+let current = 'all';
+function renderDayCard(d) {
+  const r = resolveDay(d);
+  let el = document.getElementById('day-' + d.id);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'day'; el.id = 'day-' + d.id; el.style.cursor = 'pointer';
+    el.onclick = () => show(d.id);
+    daysEl.appendChild(el);
+  }
+  el.style.borderLeftColor = r.color;
+  const picker = d.variants ? `
+    <div class="vpick-title">공항 JR 개찰구 통과 시각에 따라 선택</div>
+    <div class="vpick">${Object.entries(d.variants).map(([k, v]) => `
+      <button data-k="${k}" class="${k === variantSel[d.id] ? 'on' : ''}" style="--vc:${v.color}">
+        <b>${v.name}</b><span>${v.cond}</span><em>${v.arrive} 도착</em></button>`).join('')}
+    </div>
+    <div class="vsum" style="color:${r.color}">${r.variant.name} · ${r.variant.via} → 기노사키온천 <b>${r.variant.arrive}</b> 도착</div>` : '';
   el.innerHTML = `<h2 style="color:${d.color}">Day ${d.id} · ${d.label}<br><span style="color:#222">${d.title}</span></h2>
-    <ol>${d.timeline.map(([t, s]) => `<li><b>${t}</b><span>${s}</span></li>`).join('')}</ol>
-    ${d.notes.map(n => `<div class="note">⚠️ ${n}</div>`).join('')}`;
-  el.style.cursor = 'pointer';
-  el.onclick = () => show(d.id);
-  daysEl.appendChild(el);
-});
+    ${picker}
+    <ol>${r.timeline.map(([t, s]) => `<li><b>${t}</b><span>${s}</span></li>`).join('')}</ol>
+    ${r.notes.map(n => `<div class="note">⚠️ ${n}</div>`).join('')}`;
+  el.querySelectorAll('.vpick button').forEach(btn => btn.onclick = (e) => {
+    e.stopPropagation();
+    variantSel[d.id] = btn.dataset.k;
+    buildDayLayer(d);
+    renderDayCard(d);
+    show(current === 'all' || current === 'kinosaki' ? d.id : current);
+  });
+}
+DAYS.forEach(renderDayCard);
 const onsenEl = document.getElementById('onsens');
 ONSENS.forEach((o, i) => {
   const row = document.createElement('div');
@@ -174,6 +221,7 @@ document.getElementById('gmaps').innerHTML = GMAPS.map(([t, u]) => `<a href="${u
 const KANSAI_BOUNDS = L.latLngBounds([[34.38, 134.70], [35.68, 135.56]]);
 const KINOSAKI_BOUNDS = L.latLngBounds([[35.6235, 134.7990], [35.6300, 134.8135]]);
 function show(id) {
+  current = id;
   Object.values(dayLayers).forEach(l => map.removeLayer(l));
   [...tabs.children].forEach(b => {
     const on = String(b.dataset.id) === String(id);
@@ -187,7 +235,7 @@ function show(id) {
     dayLayers[id].addTo(map);
     const d = DAYS.find(x => x.id === id);
     // 항공 구간은 범위에서 제외해 일본 쪽 동선이 잘 보이도록
-    const pts = d.segments.filter(s => s.mode !== 'flight').flatMap(s => s.path);
+    const pts = resolveDay(d).segments.filter(s => s.mode !== 'flight').flatMap(s => s.path);
     map.fitBounds(L.latLngBounds(pts).pad(0.15));
   }
 }
