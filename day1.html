@@ -25,10 +25,11 @@
   .axis { position:relative; height:22px; margin-left:120px; border-bottom:1px solid var(--line); }
   .axis span { position:absolute; transform:translateX(-50%); font-size:11px; color:var(--muted); }
   .row { display:flex; align-items:center; height:46px; border-bottom:1px dashed var(--line); }
-  .row .lab { width:120px; flex:none; font-size:13px; font-weight:600; }
+  .row .lab { width:120px; line-height:1.25; flex:none; font-size:13px; font-weight:600; }
   .row .lab small { display:block; font-weight:400; color:var(--muted); font-size:11px; }
   .track { position:relative; flex:1; height:100%; }
   .seg { position:absolute; top:12px; height:22px; border-radius:5px; font-size:11px; color:#fff; padding:2px 5px; white-space:nowrap; overflow:hidden; }
+  .seg.lunch { background:#fff3c4; color:#7a5a00; border:1px solid #e8c766; }
   .seg.wait { background:repeating-linear-gradient(45deg,#ddd,#ddd 4px,#eee 4px,#eee 8px); color:#555; }
   .arr { position:absolute; top:14px; font-size:12px; font-weight:700; margin-left:4px; white-space:nowrap; }
   .vline { position:absolute; top:22px; bottom:0; border-left:2px dotted; pointer-events:none; }
@@ -65,31 +66,34 @@
 <main>
   <a class="back" href="index.html">← 전체 동선 지도로</a>
   <h1>🚆 12/21(월) 간사이공항 → 기노사키온천</h1>
-  <div class="sub">목표: 석식 전에 최대한 빨리 센넨노유 코만에 도착하기 · JR 서일본 공식 시간표(2026.10.03 개정, 12/21 조회) 기준</div>
+  <div class="sub">목표: 점심을 챙기면서 체크인(15:00) 즈음 센넨노유 코만에 도착하기 · JR 서일본 공식 시간표(2026.10.03 개정, 12/21 조회) 기준</div>
 
   <div class="hero">
-    결론: <b class="big">하루카 09:42 → 교토 → 기노사키 5호 = 13:49 도착</b><br>
-    오사카에서 Kounotori를 타는 것(14:54 도착)보다 <b>약 1시간 빨라요</b>. 놓치면 아래 표대로 다음 경우로 넘어가면 돼요.
+    결론: <b class="big">점심을 어디서 먹을지 정하고, 그 플랜의 기노사키행 특급을 예약해요.</b><br>
+    기노사키 직통 특급은 교토 11:25 · 신오사카 12:05 · 교토 13:25 · 교토 15:25뿐이라, 역에 일찍 도착해도 타는 기차는 바뀌지 않아요. <b>일찍 나오면 그 시간이 점심 시간</b>이 돼요.<br>
+    체크인이 15:00이라 B(14:54)나 C(15:49)로 늦춰도 손해가 거의 없어요.
   </div>
 
   <h2>① 한눈에 보는 경우별 타임라인</h2>
   <div class="tl"><div class="tl-inner" id="tl"></div></div>
-  <div class="sub" style="margin-top:6px">회색 빗금은 환승 대기예요. 점선은 코만 체크인(15:00)과 역 셔틀버스 마지막 시간(18:00)이에요.</div>
+  <div class="sub" style="margin-top:6px">🍱 표시는 점심 시간이에요. 회색 빗금은 환승 대기예요. 점선은 코만 체크인(15:00)과 역 셔틀버스 마지막 시간(18:00)이에요.</div>
 
-  <h2>② JR 개찰구를 몇 시에 통과했나요? (당일 판단 기준)</h2>
+  <h2>② 점심을 어디서 먹을까? (플랜 고르기)</h2>
   <div class="flow">
-    <div class="q">✈️ 08:50 T2 착륙 → 입국 → T2→T1 셔틀버스 → 에어로플라자 지나 <b>JR 간사이공항역</b> 도착. <b>도착 시각에 따라 아래에서 고르세요.</b></div>
+    <div class="q">✈️ 08:50 T2 착륙 → 입국 → T2→T1 셔틀버스 → 에어로플라자 지나 <b>JR 간사이공항역</b>. 플랜을 미리 정하고 <b>그 플랜의 특급 좌석을 예약</b>해 두세요.</div>
     <div class="opts">
-      <div class="opt A"><h4>A · 09:40 이전</h4><div class="t">13:49 도착</div>
-        09:42 하루카 12호(교토행)<br>→ 11:04 교토 (21분 환승)<br>→ 11:25 <b>기노사키 5호</b><br>→ 13:49 기노사키온천</div>
-      <div class="opt B"><h4>B · 09:40 ~ 10:40</h4><div class="t">14:54 도착</div>
-        10:16 하루카 14호 또는 10:44 하루카 16호<br>→ <b>신오사카</b>에서 내리기 (11:06 / 11:36)<br>→ 12:05 <b>Kounotori 9호</b><br>→ 14:54 기노사키온천</div>
-      <div class="opt C"><h4>C · 10:40 ~ 11:10</h4><div class="t">15:49 도착</div>
-        11:14 하루카 18호<br>→ 12:34 교토<br>→ 13:25 <b>기노사키 7호</b><br>→ 15:49 기노사키온천</div>
-      <div class="opt D"><h4>D · 그보다 늦음</h4><div class="t">18:00 도착</div>
-        하루카로 교토까지 이동<br>→ 15:25 <b>기노사키 9호</b> (직통 막차)<br>→ 18:00 기노사키온천<br>⚠️ 셔틀이 끝나는 시간이라 도보 15분이나 택시</div>
+      <div class="opt A"><h4>A · 기노사키에서 점심</h4><div class="t">13:49 도착</div>
+        09:42 하루카 12호(교토행)<br>→ 11:04 교토 (21분 환승, 점심 없음)<br>→ 11:25 <b>기노사키 5호</b><br>→ 13:49 기노사키온천<br>🍱 14시쯤 온천가에서 늦은 점심<br><small>09:40까지 개찰 필요 · 월요일 휴무 가게 확인</small></div>
+      <div class="opt B"><h4>B · 신오사카에서 점심</h4><div class="t">14:54 도착</div>
+        09:42 하루카 12호 → 10:36 신오사카<br>또는 10:16 하루카 14호 → 11:06 신오사카<br>🍱 역에서 점심 약 1시간~1시간 반<br>→ 12:05 <b>Kounotori 9호</b><br>→ 14:54 기노사키온천<br><small>점심 시간이 가장 자연스러움 · 09:42를 놓쳐도 플랜 유지</small></div>
+      <div class="opt C"><h4>C · 교토에서 점심</h4><div class="t">15:49 도착</div>
+        09:42 / 10:16 / 11:14 하루카<br>→ 교토 (11:04 / 11:34 / 12:34)<br>🍱 교토역 식당가에서 점심 (50분~2시간+)<br>→ 13:25 <b>기노사키 7호</b><br>→ 15:49 기노사키온천<br><small>교토역 포르타·큐브·이세탄 식당층</small></div>
+      <div class="opt D"><h4>D · 최후 수단</h4><div class="t">18:00 도착</div>
+        크게 늦었을 때<br>하루카로 교토까지 이동<br>→ 15:25 <b>기노사키 9호</b> (직통 막차)<br>→ 18:00 기노사키온천<br>⚠️ 셔틀이 끝나는 시간이라 도보 15분이나 택시</div>
     </div>
-    <div class="warn">⚠️ B에서 하루카 14호(10:16)를 타고 교토까지 가면 11:34에 도착해서 기노사키 5호(11:25)를 놓쳐요. <b>B일 때는 꼭 신오사카에서 내리세요.</b><br>
+    <div class="warn">⏱️ <b>하루카 09:42는 빠듯해요.</b> 착륙부터 52분 안에 입국·짐 찾기(20~40분), T2→T1 셔틀(대기 포함 10~15분), 와이드패스 수령(줄 없으면 5분, 성수기엔 30분+)을 끝내야 해요(추정). 놓쳐도 10:16 하루카로 B·C는 그대로 가능해요. 10:44 하루카(신오사카 11:36)까지 밀리면 B는 점심 대신 에키벤이에요.</div>
+    <div class="ok">🏃 빨리 나오는 팁: <b>Visit Japan Web QR</b> 미리 등록 · 와이드패스를 JR서일본 사이트에서 사고 <b>좌석도 온라인으로 예약</b>(발매기에서 여권으로 바로 수령, 창구 줄 X) · 가능하면 기내 수하물만</div>
+    <div class="warn">⚠️ B로 갈 때 하루카 14호(10:16)를 타고 교토까지 가면 11:34 도착이라, 기노사키 5호(11:25)는 이미 떠났어요. <b>B는 꼭 신오사카에서 내리세요.</b><br>
     ⚠️ 오사카발 기노사키온천 직통은 12:11(Kounotori 9호)이, 교토발 직통은 15:25(기노사키 9호)가 마지막이에요. 그 뒤 열차는 후쿠치야마나 도요오카에서 끝나요.</div>
   </div>
 
@@ -98,11 +102,11 @@
     <li><b>JR-WEST ONLINE TRAIN RESERVATION에서 Kansai WIDE Area Pass(5일권)를 사요.</b><br>
       승차 1개월 전부터 예약할 수 있으니 12/21 이용분은 지금 살 수 있어요. 결제는 신용카드로만 돼요. 이렇게 사야 <b>좌석도 온라인으로 미리</b> 잡을 수 있어요. 여행사 바우처로 사면 현지에서 교환한 뒤에야 좌석을 예약할 수 있어요.</li>
     <li><b>같은 사이트에서 좌석을 예약해요.</b><br>
-      · 12/21 <b>기노사키 5호</b> 교토 11:25 → 기노사키온천 (경우 A 기준)<br>
+      · 12/21 고른 플랜의 특급: A <b>기노사키 5호</b>(교토 11:25) · B <b>Kounotori 9호</b>(신오사카 12:05) · C <b>기노사키 7호</b>(교토 13:25)<br>
       · 12/22 돌아오는 편 (아래 ⑥ 참고)<br>
       · 하루카 12호는 선택이에요. 하루카에는 자유석 칸이 있어서 예약하지 않아도 탈 수 있어요.</li>
     <li><b>예약 번호, 4자리 PIN, 결제한 카드, IC칩 여권</b>을 챙겨요. 공항역 발매기에서 패스와 지정석권을 찾을 때 필요해요.</li>
-    <li>위탁 수하물은 최소로 줄여요. 기내 반입만 하면 경우 A를 탈 가능성이 크게 올라가요.</li>
+    <li>위탁 수하물은 최소로 줄여요. 기내 반입만 하면 하루카 09:42를 탈 가능성이 크게 올라가요.</li>
     <li>코만에 <b>석식 시작 시간</b>을 확인하고, 늦어질 수도 있다고 미리 말해 둬요. 체크인은 15:00부터, 역 셔틀은 13:00~18:00에 다녀요.</li>
   </ol>
 
@@ -110,9 +114,9 @@
   <ol class="steps">
     <li>입국과 세관을 마치면 T2에서 <b>T1행 무료 셔틀버스</b>를 타요. T1 2층에서 연결 통로(에어로플라자)를 지나면 JR역이에요.</li>
     <li>JR 간사이공항역에서 <b>여권 표시가 있는 발매기</b>나 <b>5489 표시가 있는 발매기</b>로 패스와 예약한 지정석권을 받아요. 줄이 짧으면 창구(みどりの窓口, 5:30~23:00)에서 받아도 돼요.</li>
-    <li>시계를 보고 ②의 A·B·C·D 중 하나를 골라요. 예약한 열차를 못 타게 됐다면 <b>그 자리에서 발매기로 새 열차를 다시 예약</b>해요. 패스 소지자는 추가 요금이 없어요.</li>
+    <li>예약한 플랜대로 하루카를 타요. 예약한 특급을 못 타게 됐다면 <b>그 자리에서 발매기로 새 열차를 다시 예약</b>해요. 패스 소지자는 추가 요금이 없어요.</li>
     <li>개찰구에는 <b>패스만</b> 넣어요. 지정석권은 해당 특급을 탈 때 들고 있다가 검표하면 보여 주면 돼요.</li>
-    <li>하루카는 교토행이에요. A·C·D는 종점인 교토까지 가고, B는 신오사카에서 내려요.</li>
+    <li>하루카는 교토행이에요. A·C·D는 종점인 교토까지 가고, B는 신오사카에서 내려서 점심을 먹어요.</li>
   </ol>
 
   <h2>⑤ '표 3장'은 뭘까?</h2>
@@ -142,7 +146,7 @@
   <footer>
     출처: JR 서일본 열차 시간표 —
     <a href="https://timetable.jr-odekake.net/station-timetable/3162069001?date=20261221">간사이공항역 12/21</a> ·
-    <a href="https://timetable.jr-odekake.net/train-timetable/581?date=20261221">하루카 12호</a> ·
+    <a href="https://timetable.jr-odekake.net/train-timetable/581?date=20261221">하루카 12호(신오사카 10:36 착)</a> ·
     <a href="https://timetable.jr-odekake.net/train-timetable/90911?date=20261221">기노사키 5호</a> ·
     <a href="https://timetable.jr-odekake.net/train-timetable/114481?date=20261221">기노사키 7호</a> ·
     <a href="https://timetable.jr-odekake.net/train-timetable/91051?date=20261221">Kounotori 9호</a> ·
@@ -162,13 +166,13 @@ const pct = s => ((T(s)-START)/(END-START)*100).toFixed(2)+'%';
 const W = (a,b) => ((T(b)-T(a))/(END-START)*100).toFixed(2)+'%';
 const C = { A:'#1d7a3e', B:'#2e6fb7', C:'#b7791f', D:'#b42318', fly:'#888' };
 const rows = [
-  { k:'A', lab:'A 추천', sub:'교토 경유', arr:'13:49', segs:[
-      ['08:50','09:42','입국·이동','fly'], ['09:42','11:04','하루카 12호'], ['11:04','11:25','','wait'], ['11:25','13:49','기노사키 5호'] ]},
-  { k:'B', lab:'B', sub:'신오사카 경유', arr:'14:54', segs:[
-      ['08:50','10:16','입국·이동','fly'], ['10:16','11:06','하루카 14호'], ['11:06','12:05','','wait'], ['12:05','14:54','Kounotori 9호'] ]},
-  { k:'C', lab:'C', sub:'교토 경유', arr:'15:49', segs:[
-      ['08:50','11:14','입국 지연','fly'], ['11:14','12:34','하루카 18호'], ['12:34','13:25','','wait'], ['13:25','15:49','기노사키 7호'] ]},
-  { k:'D', lab:'D 최악', sub:'직통 막차', arr:'18:00', segs:[
+  { k:'A', lab:'A 기노사키 점심', sub:'교토 경유', arr:'13:49', segs:[
+      ['08:50','09:42','입국·이동','fly'], ['09:42','11:04','하루카 12호'], ['11:04','11:25','','wait'], ['11:25','13:49','기노사키 5호'], ['13:49','14:50','🍱 점심','lunch'] ]},
+  { k:'B', lab:'B 신오사카 점심', sub:'Kounotori', arr:'14:54', segs:[
+      ['08:50','09:42','입국·이동','fly'], ['09:42','10:36','하루카 12호'], ['10:36','12:05','🍱 점심','lunch'], ['12:05','14:54','Kounotori 9호'] ]},
+  { k:'C', lab:'C 교토 점심', sub:'교토 경유', arr:'15:49', segs:[
+      ['08:50','09:42','입국·이동','fly'], ['09:42','11:04','하루카 12호'], ['11:04','13:25','🍱 점심·교토역','lunch'], ['13:25','15:49','기노사키 7호'] ]},
+  { k:'D', lab:'D 최후 수단', sub:'직통 막차', arr:'18:00', segs:[
       ['08:50','13:30','큰 지연','fly'], ['13:30','14:55','하루카 (시각 예시)'], ['14:55','15:25','','wait'], ['15:25','18:00','기노사키 9호'] ]},
 ];
 let h = '<div class="axis">';
@@ -177,8 +181,8 @@ h += '</div>';
 rows.forEach(r => {
   h += `<div class="row"><div class="lab" style="color:${C[r.k]}">${r.lab}<small>${r.sub}</small></div><div class="track">`;
   r.segs.forEach(([a,b,txt,type]) => {
-    const cls = type==='wait' ? 'seg wait' : 'seg';
-    const bg = type==='wait' ? '' : `background:${type==='fly'?C.fly:C[r.k]};`;
+    const cls = type==='wait' ? 'seg wait' : type==='lunch' ? 'seg lunch' : 'seg';
+    const bg = (type==='wait'||type==='lunch') ? '' : `background:${type==='fly'?C.fly:C[r.k]};`;
     h += `<div class="${cls}" style="left:${pct(a)};width:${W(a,b)};${bg}" title="${a}–${b} ${txt}">${txt}</div>`;
   });
   h += `<div class="arr" style="left:${pct(r.arr)};color:${C[r.k]}">🏁${r.arr}</div></div></div>`;
