@@ -217,7 +217,7 @@ function renderDayCard(d) {
   }
   el.style.borderLeftColor = r.color;
   const picker = d.variants ? `
-    <div class="vpick-title">공항 JR 개찰구 통과 시각에 따라 선택</div>
+    <div class="vpick-title">점심 먹을 곳에 따라 선택</div>
     <div class="vpick">${Object.entries(d.variants).map(([k, v]) => `
       <button data-k="${k}" class="${k === variantSel[d.id] ? 'on' : ''}" style="--vc:${v.color}">
         <b>${v.name}</b><span>${v.cond}</span><em>${v.arrive} 도착</em></button>`).join('')}
