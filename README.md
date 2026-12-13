@@ -31,7 +31,7 @@ Leaflet + OpenStreetMap으로 만든 여행 동선 지도입니다. 빌드 없�
 ## 남은 할 일
 
 - [ ] JR-WEST Kansai WIDE Area Pass 5일권 구매
-- [ ] Kounotori 지정석 예약 (12/21 왕편, 12/22 복편)
+- [ ] 지정석 예약: 12/21 하루카 12호(09:42)·기노사키 5호(교토 11:25), 12/22 Kounotori 복편
 - [ ] 외탕 운영일·사토노유 재개장 여부 출발 전 재확인
 
 출처: 개인 노션 "일본 여행 정리" 페이지, Visit Kinosaki·JR 서일본 공식 안내.

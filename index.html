@@ -169,7 +169,7 @@ ONSENS.forEach((o, i) => {
   row.onclick = () => { show('kinosaki'); onsenMarkers[i].openPopup(); };
   onsenEl.appendChild(row);
 });
-document.getElementById('gmaps').innerHTML = GMAPS.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('');
+document.getElementById('gmaps').innerHTML = GMAPS.map(([t, u]) => `<a href="${u}" ${u.startsWith("http") ? `target="_blank" rel="noopener"` : ""}>${t} ↗</a>`).join('');
 
 const KANSAI_BOUNDS = L.latLngBounds([[34.38, 134.70], [35.68, 135.56]]);
 const KINOSAKI_BOUNDS = L.latLngBounds([[35.6235, 134.7990], [35.6300, 134.8135]]);
