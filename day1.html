@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12/21 공항 → 기노사키온천 이동 가이드</title>
+<style>
+  :root { --bg:#fafaf7; --ink:#222; --muted:#6b6b6b; --line:#e4e2dc;
+          --a:#1d7a3e; --b:#2e6fb7; --c:#b7791f; --d:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:36px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3 { font-size:15px; margin:18px 0 6px; }
+  .sub { color:var(--muted); font-size:13px; }
+  a { color:#2e6fb7; }
+  .back { font-size:13px; }
+  .hero { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:16px; }
+  .hero b.big { font-size:20px; color:var(--a); }
+
+  /* 타임라인 */
+  .tl { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 14px 8px; overflow-x:auto; }
+  .tl-inner { position:relative; min-width:760px; }
+  .axis { position:relative; height:22px; margin-left:120px; border-bottom:1px solid var(--line); }
+  .axis span { position:absolute; transform:translateX(-50%); font-size:11px; color:var(--muted); }
+  .row { display:flex; align-items:center; height:46px; border-bottom:1px dashed var(--line); }
+  .row .lab { width:120px; flex:none; font-size:13px; font-weight:600; }
+  .row .lab small { display:block; font-weight:400; color:var(--muted); font-size:11px; }
+  .track { position:relative; flex:1; height:100%; }
+  .seg { position:absolute; top:12px; height:22px; border-radius:5px; font-size:11px; color:#fff; padding:2px 5px; white-space:nowrap; overflow:hidden; }
+  .seg.wait { background:repeating-linear-gradient(45deg,#ddd,#ddd 4px,#eee 4px,#eee 8px); color:#555; }
+  .arr { position:absolute; top:14px; font-size:12px; font-weight:700; margin-left:4px; white-space:nowrap; }
+  .vline { position:absolute; top:22px; bottom:0; border-left:2px dotted; pointer-events:none; }
+  .vline span { position:absolute; top:-2px; left:4px; font-size:10px; white-space:nowrap; background:#fff; padding:0 2px; }
+
+  /* 결정 흐름 */
+  .flow { display:grid; gap:10px; }
+  .q { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+  .opt { border-radius:10px; padding:10px 12px; background:#fff; border:1px solid var(--line); border-top:6px solid; font-size:13px; }
+  .opt h4 { margin:0 0 4px; font-size:14px; }
+  .opt .t { font-size:20px; font-weight:800; }
+  .A { border-top-color:var(--a); } .A .t { color:var(--a); }
+  .B { border-top-color:var(--b); } .B .t { color:var(--b); }
+  .C { border-top-color:var(--c); } .C .t { color:var(--c); }
+  .D { border-top-color:var(--d); } .D .t { color:var(--d); }
+
+  /* 단계 */
+  ol.steps { counter-reset:s; list-style:none; padding:0; margin:0; }
+  ol.steps > li { counter-increment:s; position:relative; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px 10px 52px; margin-bottom:8px; font-size:14px; }
+  ol.steps > li::before { content:counter(s); position:absolute; left:14px; top:10px; width:26px; height:26px; border-radius:50%; background:#222; color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  table { border-collapse:collapse; width:100%; background:#fff; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f3f2ee; }
+  .warn { background:#fff6e5; border-radius:8px; padding:8px 12px; font-size:13px; margin:10px 0; }
+  .ok { background:#e5f5ea; border-radius:8px; padding:8px 12px; font-size:13px; margin:10px 0; }
+  .tickets { display:flex; gap:10px; flex-wrap:wrap; }
+  .ticket { flex:1 1 200px; background:#fff; border:2px dashed #999; border-radius:10px; padding:10px 12px; font-size:13px; }
+  .ticket b { display:block; font-size:14px; }
+  footer { margin-top:40px; font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← 전체 동선 지도로</a>
+  <h1>🚆 12/21(월) 간사이공항 → 기노사키온천</h1>
+  <div class="sub">목표: 석식 전에 최대한 빨리 센넨노유 코만에 도착하기 · JR 서일본 공식 시간표(2026.10.03 개정, 12/21 조회) 기준</div>
+
+  <div class="hero">
+    결론: <b class="big">하루카 09:42 → 교토 → 기노사키 5호 = 13:49 도착</b><br>
+    오사카에서 Kounotori를 타는 것(14:54 도착)보다 <b>약 1시간 빨라요</b>. 놓치면 아래 표대로 다음 경우로 넘어가면 돼요.
+  </div>
+
+  <h2>① 한눈에 보는 경우별 타임라인</h2>
+  <div class="tl"><div class="tl-inner" id="tl"></div></div>
+  <div class="sub" style="margin-top:6px">회색 빗금은 환승 대기예요. 점선은 코만 체크인(15:00)과 역 셔틀버스 마지막 시간(18:00)이에요.</div>
+
+  <h2>② JR 개찰구를 몇 시에 통과했나요? (당일 판단 기준)</h2>
+  <div class="flow">
+    <div class="q">✈️ 08:50 T2 착륙 → 입국 → T2→T1 셔틀버스 → 에어로플라자 지나 <b>JR 간사이공항역</b> 도착. <b>도착 시각에 따라 아래에서 고르세요.</b></div>
+    <div class="opts">
+      <div class="opt A"><h4>A · 09:40 이전</h4><div class="t">13:49 도착</div>
+        09:42 하루카 12호(교토행)<br>→ 11:04 교토 (21분 환승)<br>→ 11:25 <b>기노사키 5호</b><br>→ 13:49 기노사키온천</div>
+      <div class="opt B"><h4>B · 09:40 ~ 10:40</h4><div class="t">14:54 도착</div>
+        10:16 하루카 14호 또는 10:44 하루카 16호<br>→ <b>신오사카</b>에서 내리기 (11:06 / 11:36)<br>→ 12:05 <b>Kounotori 9호</b><br>→ 14:54 기노사키온천</div>
+      <div class="opt C"><h4>C · 10:40 ~ 11:10</h4><div class="t">15:49 도착</div>
+        11:14 하루카 18호<br>→ 12:34 교토<br>→ 13:25 <b>기노사키 7호</b><br>→ 15:49 기노사키온천</div>
+      <div class="opt D"><h4>D · 그보다 늦음</h4><div class="t">18:00 도착</div>
+        하루카로 교토까지 이동<br>→ 15:25 <b>기노사키 9호</b> (직통 막차)<br>→ 18:00 기노사키온천<br>⚠️ 셔틀이 끝나는 시간이라 도보 15분이나 택시</div>
+    </div>
+    <div class="warn">⚠️ B에서 하루카 14호(10:16)를 타고 교토까지 가면 11:34에 도착해서 기노사키 5호(11:25)를 놓쳐요. <b>B일 때는 꼭 신오사카에서 내리세요.</b><br>
+    ⚠️ 오사카발 기노사키온천 직통은 12:11(Kounotori 9호)이, 교토발 직통은 15:25(기노사키 9호)가 마지막이에요. 그 뒤 열차는 후쿠치야마나 도요오카에서 끝나요.</div>
+  </div>
+
+  <h2>③ 출발 전 준비 (지금 할 일)</h2>
+  <ol class="steps">
+    <li><b>JR-WEST ONLINE TRAIN RESERVATION에서 Kansai WIDE Area Pass(5일권)를 사요.</b><br>
+      승차 1개월 전부터 예약할 수 있으니 12/21 이용분은 지금 살 수 있어요. 결제는 신용카드로만 돼요. 이렇게 사야 <b>좌석도 온라인으로 미리</b> 잡을 수 있어요. 여행사 바우처로 사면 현지에서 교환한 뒤에야 좌석을 예약할 수 있어요.</li>
+    <li><b>같은 사이트에서 좌석을 예약해요.</b><br>
+      · 12/21 <b>기노사키 5호</b> 교토 11:25 → 기노사키온천 (경우 A 기준)<br>
+      · 12/22 돌아오는 편 (아래 ⑥ 참고)<br>
+      · 하루카 12호는 선택이에요. 하루카에는 자유석 칸이 있어서 예약하지 않아도 탈 수 있어요.</li>
+    <li><b>예약 번호, 4자리 PIN, 결제한 카드, IC칩 여권</b>을 챙겨요. 공항역 발매기에서 패스와 지정석권을 찾을 때 필요해요.</li>
+    <li>위탁 수하물은 최소로 줄여요. 기내 반입만 하면 경우 A를 탈 가능성이 크게 올라가요.</li>
+    <li>코만에 <b>석식 시작 시간</b>을 확인하고, 늦어질 수도 있다고 미리 말해 둬요. 체크인은 15:00부터, 역 셔틀은 13:00~18:00에 다녀요.</li>
+  </ol>
+
+  <h2>④ 당일 공항에서 할 일</h2>
+  <ol class="steps">
+    <li>입국과 세관을 마치면 T2에서 <b>T1행 무료 셔틀버스</b>를 타요. T1 2층에서 연결 통로(에어로플라자)를 지나면 JR역이에요.</li>
+    <li>JR 간사이공항역에서 <b>여권 표시가 있는 발매기</b>나 <b>5489 표시가 있는 발매기</b>로 패스와 예약한 지정석권을 받아요. 줄이 짧으면 창구(みどりの窓口, 5:30~23:00)에서 받아도 돼요.</li>
+    <li>시계를 보고 ②의 A·B·C·D 중 하나를 골라요. 예약한 열차를 못 타게 됐다면 <b>그 자리에서 발매기로 새 열차를 다시 예약</b>해요. 패스 소지자는 추가 요금이 없어요.</li>
+    <li>개찰구에는 <b>패스만</b> 넣어요. 지정석권은 해당 특급을 탈 때 들고 있다가 검표하면 보여 주면 돼요.</li>
+    <li>하루카는 교토행이에요. A·C·D는 종점인 교토까지 가고, B는 신오사카에서 내려요.</li>
+  </ol>
+
+  <h2>⑤ '표 3장'은 뭘까?</h2>
+  <div class="tickets">
+    <div class="ticket"><b>🎫 Kansai WIDE Area Pass</b>5일 동안 JR을 무제한으로 탈 수 있어요. 개찰구에는 이것만 넣어요.</div>
+    <div class="ticket"><b>💺 지정석권 · 12/21 가는 편</b>기노사키 5호 또는 Kounotori 9호 좌석이에요.</div>
+    <div class="ticket"><b>💺 지정석권 · 12/22 오는 편</b>기노사키온천에서 신오사카나 교토로 가는 좌석이에요.</div>
+  </div>
+  <div class="sub" style="margin-top:6px">설명회에서 말한 3장은 이 구성일 가능성이 높아요(추정). 하루카 좌석까지 예약하면 한 장이 더 나와요. 열차를 탈 때마다 표를 새로 뽑는 건 아니에요.</div>
+
+  <h2>⑥ 12/22(화) 돌아오는 편 (기노사키온천 출발, 전석 지정석)</h2>
+  <table>
+    <tr><th>열차</th><th>출발 시각</th><th>행선지</th></tr>
+    <tr><td>Kounotori</td><td>09:33 · 11:33 · 13:29 · 15:30 · 18:53</td><td>신오사카 (오사카역 경유)</td></tr>
+    <tr><td>기노사키</td><td>10:34 · 12:31 · 14:35 · 16:31</td><td>교토</td></tr>
+  </table>
+  <div class="sub" style="margin-top:6px">린쿠타운으로 갈 때는 오사카역에서 간사이공항 쾌속을 타고 린쿠타운역에서 내리면 돼요.</div>
+
+  <h2>⑦ 꼭 알아둘 규칙</h2>
+  <div class="warn">
+    · Kounotori와 기노사키호는 2022년 3월부터 <b>전석 지정석</b>이에요. 자유석이 없어요. 매진되면 좌석이 보장되지 않는 입석 특급권(立席特急券)만 팔 수 있는데, 이것도 항상 나오는 건 아니에요.<br>
+    · 패스 소지자는 지정석 예약을 6번까지 발매기에서 할 수 있고, <b>7번째부터는 창구에서</b> 해야 해요.<br>
+    · 패스를 잃어버려도 재발급되지 않아요. 여권과 함께 가지고 다니세요.
+  </div>
+  <div class="ok">✅ 오사카나 교토역에 따로 가서 예약할 필요는 없어요. <b>온라인으로 하거나 공항역에서 한 번에</b> 왕복을 예약하면 돼요.</div>
+
+  <footer>
+    출처: JR 서일본 열차 시간표 —
+    <a href="https://timetable.jr-odekake.net/station-timetable/3162069001?date=20261221">간사이공항역 12/21</a> ·
+    <a href="https://timetable.jr-odekake.net/train-timetable/581?date=20261221">하루카 12호</a> ·
+    <a href="https://timetable.jr-odekake.net/train-timetable/90911?date=20261221">기노사키 5호</a> ·
+    <a href="https://timetable.jr-odekake.net/train-timetable/114481?date=20261221">기노사키 7호</a> ·
+    <a href="https://timetable.jr-odekake.net/train-timetable/91051?date=20261221">Kounotori 9호</a> ·
+    <a href="https://timetable.jr-odekake.net/station-timetable/2784055001?date=20261221">교토역 12/21</a> ·
+    <a href="https://timetable.jr-odekake.net/station-timetable/3220024002?date=20261222">기노사키온천역 12/22</a> ·
+    <a href="https://www.westjr.co.jp/travel-information/en/tickets-passes/jrwest-rail-pass/kansai_wide/">Kansai WIDE Area Pass 공식</a> ·
+    <a href="https://www.jalan.net/yad311883/">센넨노유 코만(자란)</a><br>
+    시간표는 2026-12-13에 확인했어요. 출발 전에 다시 확인하세요. 입국 소요 시간은 추정이에요.
+  </footer>
+</main>
+
+<script>
+// 타임라인: 분 단위 [시작, 끝]
+const T = s => { const [h,m] = s.split(':').map(Number); return h*60+m; };
+const START = T("08:30"), END = T("19:00");
+const pct = s => ((T(s)-START)/(END-START)*100).toFixed(2)+'%';
+const W = (a,b) => ((T(b)-T(a))/(END-START)*100).toFixed(2)+'%';
+const C = { A:'#1d7a3e', B:'#2e6fb7', C:'#b7791f', D:'#b42318', fly:'#888' };
+const rows = [
+  { k:'A', lab:'A 추천', sub:'교토 경유', arr:'13:49', segs:[
+      ['08:50','09:42','입국·이동','fly'], ['09:42','11:04','하루카 12호'], ['11:04','11:25','','wait'], ['11:25','13:49','기노사키 5호'] ]},
+  { k:'B', lab:'B', sub:'신오사카 경유', arr:'14:54', segs:[
+      ['08:50','10:16','입국·이동','fly'], ['10:16','11:06','하루카 14호'], ['11:06','12:05','','wait'], ['12:05','14:54','Kounotori 9호'] ]},
+  { k:'C', lab:'C', sub:'교토 경유', arr:'15:49', segs:[
+      ['08:50','11:14','입국 지연','fly'], ['11:14','12:34','하루카 18호'], ['12:34','13:25','','wait'], ['13:25','15:49','기노사키 7호'] ]},
+  { k:'D', lab:'D 최악', sub:'직통 막차', arr:'18:00', segs:[
+      ['08:50','13:30','큰 지연','fly'], ['13:30','14:55','하루카 (시각 예시)'], ['14:55','15:25','','wait'], ['15:25','18:00','기노사키 9호'] ]},
+];
+let h = '<div class="axis">';
+for (let t = 9; t <= 18; t++) h += `<span style="left:${pct(t+':00')}">${t}시</span>`;
+h += '</div>';
+rows.forEach(r => {
+  h += `<div class="row"><div class="lab" style="color:${C[r.k]}">${r.lab}<small>${r.sub}</small></div><div class="track">`;
+  r.segs.forEach(([a,b,txt,type]) => {
+    const cls = type==='wait' ? 'seg wait' : 'seg';
+    const bg = type==='wait' ? '' : `background:${type==='fly'?C.fly:C[r.k]};`;
+    h += `<div class="${cls}" style="left:${pct(a)};width:${W(a,b)};${bg}" title="${a}–${b} ${txt}">${txt}</div>`;
+  });
+  h += `<div class="arr" style="left:${pct(r.arr)};color:${C[r.k]}">🏁${r.arr}</div></div></div>`;
+});
+h += `<div class="vline" style="left:calc(120px + (100% - 120px) * ${(T('15:00')-START)/(END-START)});border-color:#555"><span>체크인 15:00</span></div>`;
+h += `<div class="vline" style="left:calc(120px + (100% - 120px) * ${(T('18:00')-START)/(END-START)});border-color:#b42318"><span>셔틀 끝</span></div>`;
+document.getElementById('tl').innerHTML = h;
+</script>
+</body>
+</html>
