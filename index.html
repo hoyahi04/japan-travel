@@ -74,6 +74,7 @@
 <script src="data.js"></script>
 <script>
 const map = L.map('map', { zoomControl: true });
+map.setView([35.0, 135.15], 8); // GL 레이어 생성 전에 초기 뷰 필요
 // 배경 지도: OpenFreeMap 벡터 타일, 지명을 한국어(name:ko) 우선으로 표시
 const KO = ['coalesce', ['get', 'name:ko'], ['get', 'name_ko'], ['get', 'name']];
 const gl = L.maplibreGL({
