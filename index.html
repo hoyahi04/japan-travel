@@ -309,6 +309,7 @@ function show(id) {
   if (id === 'kinosaki') {
     walkLayer.addTo(map);
     map.fitBounds(KINOSAKI_BOUNDS);
+    document.getElementById('wtabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (id === 'all') {
     Object.values(dayLayers).forEach(l => l.addTo(map));
     map.fitBounds(KANSAI_BOUNDS);
