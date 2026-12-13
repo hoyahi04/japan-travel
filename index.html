@@ -39,6 +39,22 @@
   .vpick button.on { border-color:var(--vc); background:var(--vc); }
   .vpick button.on b, .vpick button.on span, .vpick button.on em { color:#fff; }
   .vsum { font-size:13px; font-weight:600; margin-bottom:8px; }
+  .klabel { display:none; background:rgba(255,255,255,.92); border:none; box-shadow:0 1px 3px rgba(0,0,0,.25); font-size:12px; font-weight:600; padding:1px 6px; }
+  .klabel::before { display:none; }
+  #map.show-klabel .klabel { display:block; }
+  .wtabs { display:flex; gap:6px; margin-bottom:8px; }
+  .wtabs button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .wtabs button.on { color:#fff; border-color:transparent; }
+  .walk { list-style:none; margin:0; padding:0; font-size:13px; }
+  .walk li { display:grid; grid-template-columns:24px 1fr; gap:8px; padding:5px 0; cursor:pointer; }
+  .walk .n { width:22px; height:22px; border-radius:50%; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .walk .leg { font-size:12px; color:var(--muted); margin:-1px 0 1px; }
+  .walk .leg b { color:#333; }
+  .walk .what { font-size:12px; color:#555; }
+  .wsum { font-size:12px; background:#f3f2ee; border-radius:6px; padding:6px 8px; margin-top:6px; }
+  .numpin { width:24px; height:24px; border-radius:50%; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+  .distlabel { background:#fff; border:1px solid #bbb; font-size:11px; padding:0 4px; border-radius:4px; box-shadow:none; }
+  .distlabel::before { display:none; }
   a { color:#2e6fb7; }
   .links a { display:block; font-size:13px; margin:3px 0; }
   .pin { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; background:#fff; border:2px solid #333; box-shadow:0 1px 4px rgba(0,0,0,.3); }
@@ -57,6 +73,11 @@
     <div class="sub">2026.12.21(월) – 12.23(수) · 기노사키온천 1박 + 린쿠타운 1박</div>
     <div class="tabs" id="tabs"></div>
     <div id="days"></div>
+
+    <h3>🚶 기노사키 도보 동선 (온천·식당·숙소)</h3>
+    <div class="wtabs" id="wtabs"></div>
+    <ol class="walk" id="walk"></ol>
+    <div class="wsum" id="wsum"></div>
 
     <h3>♨️ 기노사키 7개 외탕 운영</h3>
     <div id="onsens"></div>
@@ -83,12 +104,14 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-<script src="data.js?v=20261213c"></script>
+<script src="data.js?v=20261213d"></script>
 <script>
 const map = L.map('map', { zoomControl: true });
 map.setView([35.0, 135.15], 8); // GL 레이어 생성 전에 초기 뷰 필요
 // 배경 지도: OpenFreeMap 벡터 타일, 지명을 한국어(name:ko) 우선으로 표시
 const KO = ['coalesce', ['get', 'name:ko'], ['get', 'name_ko'], ['get', 'name']];
+// 가게·도로 같은 작은 라벨은 한국어 이름이 있을 때만 표시 (일본어만 있으면 숨김)
+const KO_ONLY = ['coalesce', ['get', 'name:ko'], ''];
 const gl = L.maplibreGL({
   style: 'https://tiles.openfreemap.org/styles/liberty',
   attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; OpenStreetMap contributors'
@@ -98,8 +121,10 @@ mlMap.on('styledata', () => {
   for (const layer of mlMap.getStyle().layers) {
     if (layer.type !== 'symbol' || !layer.layout || !layer.layout['text-field']) continue;
     if (layer.id.includes('shield') || layer.id.includes('housenumber')) continue;
-    if (JSON.stringify(mlMap.getLayoutProperty(layer.id, 'text-field')) === JSON.stringify(KO)) continue;
-    mlMap.setLayoutProperty(layer.id, 'text-field', KO);
+    const koOnly = /poi|highway|road|transport|water_name|waterway/.test(layer.id);
+    const want = koOnly ? KO_ONLY : KO;
+    if (JSON.stringify(mlMap.getLayoutProperty(layer.id, 'text-field')) === JSON.stringify(want)) continue;
+    mlMap.setLayoutProperty(layer.id, 'text-field', want);
   }
 });
 
@@ -118,17 +143,24 @@ for (const p of Object.values(PLACES)) {
     L.circleMarker([p.lat, p.lng], { radius:4, color:'#555', weight:1, fillColor:'#fff', fillOpacity:1 })
       .bindTooltip(p.name).addTo(base);
   } else {
-    L.marker([p.lat, p.lng], { icon: icon(e) }).bindPopup(`<b>${p.name}</b><br>${p.ja}`).addTo(base);
+    const m = L.marker([p.lat, p.lng], { icon: icon(e) }).bindPopup(`<b>${p.name}</b><br>${p.ja}`);
+    if (p.type === 'hotel' || p.lat > 35.6) klabel(m, p.name.replace(/ \(.*\)/, ''));
+    m.addTo(base);
   }
 }
+const klabel = (m, text) => m.bindTooltip(text, { permanent: true, direction: 'right', offset: [14, 0], className: 'klabel' });
 const onsenMarkers = ONSENS.map(o => {
   const closedOn = DAYS.filter(d => o.closed || o.closedDays.includes(d.dow) ).map(d => d.label);
   return L.marker([o.lat, o.lng], { icon: icon('♨️', o.closed ? '#b42318' : '#c97b00') })
     .bindPopup(`<b>${o.name}</b> ${o.ja}<br>${o.desc}<br><span style="color:#b42318">${o.closedNote}</span>${link(o.url)}`)
+    .bindTooltip(`♨️ ${o.name}${o.closed ? ' (휴업)' : ''}`, { permanent: true, direction: 'right', offset: [14, 0], className: 'klabel' })
     .addTo(base);
 });
-SIGHTS.forEach(s => L.marker([s.lat, s.lng], { icon: icon('📍', '#6a4c93') }).bindPopup(`<b>${s.name}</b><br>${s.desc}${link(s.url)}`).addTo(base));
-FOOD.forEach(s => L.marker([s.lat, s.lng], { icon: icon('🍽️', '#8a5a44') }).bindPopup(`<b>${s.name}</b><br>${s.desc}${link(s.url)}`).addTo(base));
+SIGHTS.forEach(s => klabel(L.marker([s.lat, s.lng], { icon: icon('📍', '#6a4c93') }).bindPopup(`<b>${s.name}</b><br>${s.desc}${link(s.url)}`), s.name).addTo(base));
+FOOD.filter(s => s.lat).forEach(s => klabel(L.marker([s.lat, s.lng], { icon: icon('🍽️', '#8a5a44') }).bindPopup(`<b>${s.name}</b><br>${s.desc}${link(s.url)}`), s.name).addTo(base));
+// 기노사키 확대 수준에서만 한국어 라벨 표시
+const syncLabels = () => document.getElementById('map').classList.toggle('show-klabel', map.getZoom() >= 15);
+map.on('zoomend', syncLabels);
 
 // 일자별 경로
 const styleFor = (mode, color, optional) => {
@@ -218,8 +250,53 @@ ONSENS.forEach((o, i) => {
 });
 document.getElementById('gmaps').innerHTML = GMAPS.map(([t, u]) => `<a href="${u}" ${u.startsWith("http") ? `target="_blank" rel="noopener"` : ""}>${t} ↗</a>`).join('');
 
+// 기노사키 도보 동선
+let walkDay = 1;
+const walkLayer = L.layerGroup();
+const fmtLeg = (k) => { const d = WALK_LEGS[k].d; return { d, m: Math.max(1, Math.round(d / WALK_SPEED)) }; };
+const numIcon = (n, color) => L.divIcon({ className: '', html: `<div class="numpin" style="background:${color}">${n}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+function renderWalk() {
+  const w = KINOSAKI_WALK[walkDay];
+  document.getElementById('wtabs').innerHTML = Object.entries(KINOSAKI_WALK).map(([k, v]) =>
+    `<button data-k="${k}" class="${+k === walkDay ? 'on' : ''}" style="${+k === walkDay ? 'background:' + v.color : ''}">${v.label}</button>`).join('');
+  document.querySelectorAll('#wtabs button').forEach(b => b.onclick = () => { walkDay = +b.dataset.k; renderWalk(); show('kinosaki'); });
+  let total = 0, mins = 0;
+  const items = [`<li data-i="-1"><span class="n" style="background:#555">S</span><div><b>${K[w.start[0]].name}</b><div class="what">${w.start[1]}</div></div></li>`];
+  w.stops.forEach(([to, leg, what], i) => {
+    const { d, m } = fmtLeg(leg); total += d; mins += m;
+    items.push(`<li data-i="${i}"><span class="n" style="background:${w.color}">${i + 1}</span><div>
+      <div class="leg">🚶 <b>${d.toLocaleString()}m</b> · 도보 약 <b>${m}분</b></div>
+      <b>${K[to].name}</b><div class="what">${what}</div></div></li>`);
+  });
+  const walkEl = document.getElementById('walk');
+  walkEl.innerHTML = items.join('');
+  document.getElementById('wsum').innerHTML = `총 도보 <b>${(total / 1000).toFixed(1)}km</b> · 약 <b>${mins}분</b> (온천·식사 시간 제외)<br>${w.skip}<br><span style="color:#888">거리: OpenStreetMap 도보 경로 기준, 시간: 분당 70m(유카타 걸음)</span>`;
+  walkEl.querySelectorAll('li').forEach(li => li.onclick = () => {
+    const i = +li.dataset.i;
+    if (current !== 'kinosaki') show('kinosaki');
+    if (i < 0) map.setView([K[w.start[0]].lat, K[w.start[0]].lng], 17);
+    else map.fitBounds(L.latLngBounds(WALK_LEGS[w.stops[i][1]].g).pad(0.4));
+  });
+  // 지도
+  walkLayer.clearLayers();
+  w.stops.forEach(([to, leg], i) => {
+    const g = WALK_LEGS[leg].g, { d, m } = fmtLeg(leg);
+    L.polyline(g, { color: w.color, weight: 5, opacity: 0.85 }).bindTooltip(`${i + 1}. → ${K[to].name} · ${d}m · ${m}분`, { sticky: true }).addTo(walkLayer);
+    const mid = g[Math.floor(g.length / 2)];
+    L.marker(mid, { opacity: 0, interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0] }) })
+      .bindTooltip(`${d}m·${m}분`, { permanent: true, direction: 'center', className: 'distlabel' }).addTo(walkLayer);
+  });
+  const seen = {};
+  [[w.start[0], 'S'], ...w.stops.map(([to], i) => [to, i + 1])].forEach(([k, n]) => {
+    seen[k] = seen[k] ? seen[k] + '·' + n : String(n);
+  });
+  Object.entries(seen).forEach(([k, n]) => L.marker([K[k].lat, K[k].lng], { icon: numIcon(n, n === 'S' ? '#555' : w.color), zIndexOffset: 1000 })
+    .bindTooltip(K[k].name, { direction: 'top', offset: [0, -12] }).addTo(walkLayer));
+}
+renderWalk();
+
 const KANSAI_BOUNDS = L.latLngBounds([[34.38, 134.70], [35.68, 135.56]]);
-const KINOSAKI_BOUNDS = L.latLngBounds([[35.6235, 134.7990], [35.6300, 134.8135]]);
+const KINOSAKI_BOUNDS = L.latLngBounds([[35.6230, 134.8030], [35.6275, 134.8140]]);
 function show(id) {
   current = id;
   Object.values(dayLayers).forEach(l => map.removeLayer(l));
@@ -228,9 +305,13 @@ function show(id) {
     b.classList.toggle('on', on); b.style.background = on ? b.dataset.color : '#fff';
   });
   document.querySelectorAll('.day').forEach(el => el.style.opacity = (id === 'all' || id === 'kinosaki' || el.id === 'day-' + id) ? 1 : 0.45);
-  if (id === 'all' || id === 'kinosaki') {
+  map.removeLayer(walkLayer);
+  if (id === 'kinosaki') {
+    walkLayer.addTo(map);
+    map.fitBounds(KINOSAKI_BOUNDS);
+  } else if (id === 'all') {
     Object.values(dayLayers).forEach(l => l.addTo(map));
-    map.fitBounds(id === 'kinosaki' ? KINOSAKI_BOUNDS : KANSAI_BOUNDS);
+    map.fitBounds(KANSAI_BOUNDS);
   } else {
     dayLayers[id].addTo(map);
     const d = DAYS.find(x => x.id === id);
@@ -240,6 +321,7 @@ function show(id) {
   }
 }
 show('all');
+syncLabels();
 </script>
 </body>
 </html>
