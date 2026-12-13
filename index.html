@@ -136,6 +136,7 @@ const link = (url) => url ? `<br><a href="${url}" target="_blank" rel="noopener"
 const DOW = ['일','월','화','수','목','금','토'];
 
 // 고정 마커
+const klabel = (m, text) => m.bindTooltip(text, { permanent: true, direction: 'right', offset: [14, 0], className: 'klabel' });
 const base = L.layerGroup().addTo(map);
 for (const p of Object.values(PLACES)) {
   const e = { airport:'✈️', station:'🚉', hotel:'🏨' }[p.type];
@@ -148,7 +149,6 @@ for (const p of Object.values(PLACES)) {
     m.addTo(base);
   }
 }
-const klabel = (m, text) => m.bindTooltip(text, { permanent: true, direction: 'right', offset: [14, 0], className: 'klabel' });
 const onsenMarkers = ONSENS.map(o => {
   const closedOn = DAYS.filter(d => o.closed || o.closedDays.includes(d.dow) ).map(d => d.label);
   return L.marker([o.lat, o.lng], { icon: icon('♨️', o.closed ? '#b42318' : '#c97b00') })
